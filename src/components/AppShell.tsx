@@ -2,9 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { playSfx, setMusicTheme, setVolumes, speak, stopSpeaking, unlockAudio } from "@/audio/engine";
-import { getWorld, HUB_MUSIC } from "@/config/worlds";
-import { getGame } from "@/games/registry";
+import { playKiko, playSfx, setScene, setVolumes, speak, stopSpeaking, unlockAudio } from "@/audio/engine";
+import { sceneFor } from "@/audio/scenes";
 import { useStore } from "@/store/useStore";
 import { ParentGate } from "./ParentGate";
 
@@ -29,14 +28,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.documentElement.dataset.reducedMotion = String(settings.reducedMotion || media.matches);
   }, [settings]);
 
-  useEffect(() => {
-    const [, section, id] = pathname.split("/");
-    const worldId = section === "dunia" ? id : section === "main" ? getGame(id)?.worldId : undefined;
-    const theme = getWorld(worldId ?? "")?.music ?? HUB_MUSIC;
-    // Quieter, music-free screens for parents
-    if (started) setMusicTheme(parentArea ? null : theme);
-    stopSpeaking();
-  }, [pathname, started, parentArea]);
+  useEffect(() => stopSpeaking(), [pathname]);
 
   const resting = settings.sessionMinutes > 0 && seconds >= settings.sessionMinutes * 60 && !parentArea;
 
@@ -53,9 +45,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [started, resting, parentArea]);
 
   useEffect(() => {
-    if (!resting) return;
-    setMusicTheme(null);
-    speak("Waktunya istirahat, Hanna. Sampai jumpa lagi!");
+    if (!started) return;
+    // Rest time keeps only the quiet night sounds.
+    setScene(resting ? { music: null, ambience: "crickets" } : sceneFor(pathname));
+  }, [pathname, started, resting]);
+
+  useEffect(() => {
+    if (resting) speak("Waktunya istirahat, Hanna. Sampai jumpa lagi!", 400);
   }, [resting]);
 
   if (!ready) return <div className="splash">🌱</div>;
@@ -71,9 +67,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="play-btn"
           onClick={() => {
             unlockAudio();
-            playSfx("win");
+            playSfx("pop");
+            playKiko("hello");
             setStarted(true);
-            if (pathname === "/") speak("Halo, Hanna! Sentuh rumah untuk bermain.");
+            if (pathname === "/") speak("Halo, Hanna! Sentuh rumah untuk bermain.", 1100);
           }}
         >
           ▶️ Main

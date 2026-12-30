@@ -15,7 +15,9 @@ type Props = {
 };
 
 const PAD = 6;
-const TOLERANCE = [14, 11.5, 9.5];
+// Levels 1-3: full guide, tighter each time. 4: dots only. 5: the guide fades and is traced from memory.
+const TOLERANCE = [14, 12, 10.5, 10.5, 10.5];
+const PEEK_MS = 4000;
 const INK = ["#ff6b8b", "#3a9bf0", "#4cc366", "#b255e0"];
 
 export function TracePad({ glyph, level, demo, onDone, onStruggle }: Props) {
@@ -41,6 +43,7 @@ export function TracePad({ glyph, level, demo, onDone, onStruggle }: Props) {
     const g = cv.getContext("2d")!;
     const s = state.current;
     s.idleSince = performance.now();
+    const shown = s.idleSince;
     let frame = 0;
 
     const draw = (now: number) => {
@@ -71,8 +74,17 @@ export function TracePad({ glyph, level, demo, onDone, onStruggle }: Props) {
         g.fill();
       };
 
-      glyph.strokes.forEach((st) => line(st, 11, "#ece6f8"));
-      glyph.strokes.forEach((st, i) => line(st, 1.6, i === s.stroke ? "#7a63b0" : "#b7a9da", [0.1, 4]));
+      const hidden = level === 5 && now - shown > PEEK_MS && s.misses < 2 && !s.done;
+      if (level <= 3) glyph.strokes.forEach((st) => line(st, 11, "#ece6f8"));
+      if (!hidden) glyph.strokes.forEach((st, i) => line(st, 1.6, i === s.stroke ? "#7a63b0" : "#b7a9da", [0.1, 4]));
+      else {
+        // a small model in the corner to check against
+        g.save();
+        g.translate(78, -4);
+        g.scale(0.22, 0.22);
+        glyph.strokes.forEach((st) => line(st, 7, "#b7a9da"));
+        g.restore();
+      }
       glyph.strokes.forEach((st, i) => {
         if (i < s.stroke || s.done) line(st, 9, INK[i % INK.length]);
         else if (i === s.stroke && s.progress > 0) line(st.slice(0, s.progress), 9, INK[i % INK.length]);
@@ -105,7 +117,7 @@ export function TracePad({ glyph, level, demo, onDone, onStruggle }: Props) {
     };
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
-  }, [glyph, demo]);
+  }, [glyph, demo, level]);
 
   const toBox = (e: { clientX: number; clientY: number }): Point => {
     const r = canvas.current!.getBoundingClientRect();

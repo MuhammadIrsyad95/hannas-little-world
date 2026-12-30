@@ -46,7 +46,7 @@ export default function Home() {
     if (controls.current.focus) return;
     controls.current.focus = id;
     controls.current.angle = WORLDS.findIndex((w) => w.id === id) * SLICE;
-    playSfx("pop");
+    playSfx("bubble");
     speak(getWorld(id)!.name.replace("&", "dan"));
     timer.current = setTimeout(() => router.push(`/dunia/${id}`), calm ? 100 : 900);
   }

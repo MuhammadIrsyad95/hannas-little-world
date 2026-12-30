@@ -13,7 +13,7 @@ export default function Rewards() {
         {STICKERS.map((s) => {
           const has = owned.includes(s);
           return (
-            <button key={s} className={has ? "sticker" : "sticker empty"} aria-label={has ? `Stiker ${s}` : "Belum didapat"} onClick={() => has && playSfx("good")}>
+            <button key={s} className={has ? "sticker" : "sticker empty"} aria-label={has ? `Stiker ${s}` : "Belum didapat"} onClick={() => has && playSfx("star")}>
               {has ? s : "?"}
             </button>
           );

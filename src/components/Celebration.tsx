@@ -2,14 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
-import { speak } from "@/audio/engine";
+import { playKiko, playSfx, speak } from "@/audio/engine";
 
 type Props = { sticker: string | null; back: string; onReplay: () => void; onPickOther?: () => void };
 
 export function Celebration({ sticker, back, onReplay, onPickOther }: Props) {
   useEffect(() => {
-    const t = setTimeout(() => speak(sticker ? "Hore! Kamu dapat stiker baru!" : "Hore! Kamu hebat, Hanna!"), 700);
-    return () => clearTimeout(t);
+    // One after another: finishing tune (already playing), sticker or Kiko, then the voice.
+    const effect = setTimeout(() => (sticker ? playSfx("sticker") : playKiko("giggle")), 1800);
+    const voice = setTimeout(() => speak(sticker ? "Hore! Kamu dapat stiker baru!" : "Hore! Kamu hebat, Hanna!"), 2900);
+    return () => {
+      clearTimeout(effect);
+      clearTimeout(voice);
+    };
   }, [sticker]);
 
   const confetti = useMemo(

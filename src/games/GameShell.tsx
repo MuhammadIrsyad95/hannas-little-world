@@ -72,6 +72,7 @@ function Session({ game, variant, onReplay, onPickOther }: SessionProps) {
   const [done, setDone] = useState<{ sticker: string | null } | null>(null);
   const mistakes = useRef(0);
   const locked = useRef(false);
+  const rounds = game.roundsFor?.(variant) ?? game.rounds;
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(
@@ -92,12 +93,12 @@ function Session({ game, variant, onReplay, onPickOther }: SessionProps) {
     locked.current = true;
     const words = pick(PRAISE);
     playSfx("good");
-    speak(words);
+    speak(words, 450);
     setPraise(words);
     timer.current = setTimeout(() => {
       setPraise("");
-      if (round + 1 >= game.rounds) {
-        const sticker = useStore.getState().completeGame(game.id, mistakes.current, game.rounds);
+      if (round + 1 >= rounds) {
+        const sticker = useStore.getState().completeGame(game.id, mistakes.current, rounds);
         playSfx("win");
         setDone({ sticker });
       } else {
@@ -105,12 +106,12 @@ function Session({ game, variant, onReplay, onPickOther }: SessionProps) {
         setRound(round + 1);
       }
     }, 1600);
-  }, [round, game]);
+  }, [round, rounds, game]);
 
   const onMistake = useCallback(() => {
     mistakes.current++;
     playSfx("oops");
-    if (mistakes.current % 2 === 0) speak(pick(ENCOURAGE));
+    if (mistakes.current % 2 === 0) speak(pick(ENCOURAGE), 500);
   }, []);
 
   if (done) {
@@ -127,6 +128,10 @@ function Session({ game, variant, onReplay, onPickOther }: SessionProps) {
         <p className="prompt" aria-live="polite">
           {prompt}
         </p>
+        <span className="level" aria-label={`Tingkat ${level} dari 5`}>
+          {"●".repeat(level)}
+          <i>{"●".repeat(5 - level)}</i>
+        </span>
       </div>
       <div className="play-area">
         <Round
@@ -140,9 +145,9 @@ function Session({ game, variant, onReplay, onPickOther }: SessionProps) {
           onMistake={onMistake}
         />
       </div>
-      {game.rounds > 1 && (
-        <div className="dots" aria-label={`Bagian ${round + 1} dari ${game.rounds}`}>
-          {Array.from({ length: game.rounds }, (_, i) => (
+      {rounds > 1 && (
+        <div className="dots" aria-label={`Bagian ${round + 1} dari ${rounds}`}>
+          {Array.from({ length: rounds }, (_, i) => (
             <span key={i} className={i < round || (i === round && praise) ? "dot full" : i === round ? "dot now" : "dot"} />
           ))}
         </div>

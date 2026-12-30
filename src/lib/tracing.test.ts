@@ -57,9 +57,10 @@ describe("tracing", () => {
 });
 
 describe("adaptive level", () => {
-  it("moves up on clean play, down after many mistakes, within 1..3", () => {
+  it("moves up on clean play, down after many mistakes, within 1..5", () => {
     expect(nextLevel(1, 0, 5)).toBe(2);
-    expect(nextLevel(3, 0, 5)).toBe(3);
+    expect(nextLevel(3, 0, 5)).toBe(4);
+    expect(nextLevel(5, 0, 5)).toBe(5);
     expect(nextLevel(2, 3, 5)).toBe(2);
     expect(nextLevel(2, 8, 5)).toBe(1);
     expect(nextLevel(1, 8, 5)).toBe(1);

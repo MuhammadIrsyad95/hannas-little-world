@@ -63,6 +63,22 @@ export const LETTERS: Glyph[] = Object.entries(RAW_LETTERS).map(([ch, raw]) =>
 
 export const getLetter = (ch: string) => LETTERS.find((g) => g.id === ch)!;
 
+// Digits, same box as the letters.
+const RAW_DIGITS: Record<string, Point[][]> = {
+  0: [A(50, 50, 24, 38, -90, -450)],
+  1: [L(34, 30, 54, 12, 54, 88)],
+  2: [join(A(50, 33, 22, 21, 180, 390), L(28, 88, 74, 88))],
+  3: [join(A(48, 31, 20, 19, 200, 450), A(48, 69, 22, 19, -90, 160))],
+  4: [L(58, 12, 24, 64, 80, 64), L(64, 36, 64, 88)],
+  5: [join(L(70, 12, 36, 12, 32, 48), A(50, 65, 24, 23, -140, 140))],
+  6: [join(L(64, 12, 44, 32, 32, 52), A(50, 66, 22, 22, 180, -180))],
+  7: [L(26, 12, 74, 12, 42, 88)],
+  8: [join(A(50, 31, 19, 19, -90, -270), A(50, 69, 22, 19, -90, 270), A(50, 31, 19, 19, 90, -90))],
+  9: [join(A(48, 34, 22, 22, 0, -360), L(70, 34, 68, 88))],
+};
+
+export const getDigit = (d: string) => glyph(d, d, `Angka ${d}`, RAW_DIGITS[d]);
+
 const wave = Array.from({ length: 61 }, (_, i) => ({ x: 10 + (i * 80) / 60, y: 50 - Math.sin((i / 60) * Math.PI * 4) * 18 }));
 
 export const LINES: Glyph[] = [

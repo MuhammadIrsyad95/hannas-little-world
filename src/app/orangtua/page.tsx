@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { hasIndonesianVoice, speak, unlockAudio } from "@/audio/engine";
+import { hasIndonesianVoice, playSfx, speak, unlockAudio } from "@/audio/engine";
 import { ParentGate } from "@/components/ParentGate";
 import { GAMES, getGame } from "@/games/registry";
 import { todayKey, useStore, type Settings } from "@/store/useStore";
 
-const SLIDERS: { key: "music" | "voice" | "sfx"; label: string }[] = [
+const SLIDERS: { key: "music" | "ambience" | "voice" | "sfx"; label: string }[] = [
   { key: "music", label: "Musik" },
+  { key: "ambience", label: "Suara alam" },
   { key: "voice", label: "Suara petunjuk" },
   { key: "sfx", label: "Efek suara" },
 ];
@@ -28,7 +29,7 @@ export default function ParentArea() {
 }
 
 function Dashboard() {
-  const { settings, setSettings, games, recent, playMinutes, stars, stickers, resetProgress } = useStore();
+  const { settings, setSettings, setLevel, games, recent, playMinutes, stars, stickers, resetProgress } = useStore();
   const [voiceOk, setVoiceOk] = useState(true);
 
   useEffect(() => {
@@ -46,7 +47,7 @@ function Dashboard() {
     return {
       name: c,
       total: inCategory.length,
-      tried: inCategory.filter((g) => games[g.id]).length,
+      tried: inCategory.filter((g) => games[g.id]?.plays).length,
       plays: inCategory.reduce((n, g) => n + (games[g.id]?.plays ?? 0), 0),
     };
   });
@@ -77,15 +78,22 @@ function Dashboard() {
       </section>
 
       <section className="card">
-        <h2>Permainan yang diselesaikan</h2>
-        {Object.keys(games).length === 0 && <p>Belum ada.</p>}
-        <ul>
-          {Object.entries(games).map(([id, s]) => (
-            <li key={id}>
-              {getGame(id)?.title ?? id}: {s.plays}×, tingkat {s.level}/3
-            </li>
-          ))}
-        </ul>
+        <h2>Permainan dan tingkat kesulitan</h2>
+        <p>Tingkat naik otomatis; bisa juga Anda pilih di sini.</p>
+        {GAMES.map((g) => (
+          <label key={g.id} className="row">
+            <span>
+              {g.title} <small>({games[g.id]?.plays ?? 0}× selesai)</small>
+            </span>
+            <select value={games[g.id]?.level ?? 1} onChange={(e) => setLevel(g.id, Number(e.target.value))}>
+              {[1, 2, 3, 4, 5].map((l) => (
+                <option key={l} value={l}>
+                  Tingkat {l}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
       </section>
 
       <section className="card">
@@ -112,7 +120,8 @@ function Dashboard() {
           className="big-btn alt"
           onClick={() => {
             unlockAudio();
-            speak("Halo Hanna, ayo bermain!");
+            playSfx("good");
+            speak("Halo Hanna, ayo bermain!", 900);
           }}
         >
           🔊 Tes suara

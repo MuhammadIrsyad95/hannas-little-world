@@ -14,7 +14,7 @@ export type RoundProps = {
   onMistake: () => void;
 };
 
-export type Category = "Warna & Bentuk" | "Menulis & Huruf";
+export type Category = "Warna & Bentuk" | "Puzzle" | "Hewan & Alam" | "Menulis & Huruf";
 
 export type GameDef = {
   id: string;
@@ -23,6 +23,8 @@ export type GameDef = {
   icon: ReactNode;
   category: Category;
   rounds: number;
+  /** Overrides `rounds` when the length depends on the chosen item */
+  roundsFor?: (variant?: string) => number;
   /** When present the child chooses one before playing */
   items?: { id: string; label: string }[];
   Round: ComponentType<RoundProps>;

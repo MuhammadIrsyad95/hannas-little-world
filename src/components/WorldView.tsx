@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { playSfx, speak } from "@/audio/engine";
+import { playKiko, playSfx, speak } from "@/audio/engine";
 import { getWorld } from "@/config/worlds";
 import { gamesIn } from "@/games/registry";
 import { useStore } from "@/store/useStore";
@@ -17,6 +17,7 @@ export function WorldView({ worldId }: { worldId: string }) {
   const stats = useStore((s) => s.games);
   const [calm, setCalm] = useState<boolean | null>(null);
 
+  useEffect(() => playKiko("squeak"), []);
   useEffect(() => setCalm(document.documentElement.dataset.reducedMotion === "true"), []);
   useEffect(() => {
     if (!games.length) speak("Rumah ini masih dibangun. Ayo main di rumah yang lain.");
@@ -32,7 +33,7 @@ export function WorldView({ worldId }: { worldId: string }) {
             <Link key={g.id} href={`/main/${g.id}`} className="game-card" style={{ background: world.wall }} onClick={() => playSfx("pop")}>
               <span className="icon">{g.icon}</span>
               <b>{g.title}</b>
-              {stats[g.id] && <small>⭐ {stats[g.id].stars}</small>}
+              {stats[g.id]?.stars ? <small>⭐ {stats[g.id].stars}</small> : null}
             </Link>
           ))}
         </div>
